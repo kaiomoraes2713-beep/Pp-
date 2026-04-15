@@ -1,0 +1,198 @@
+-- Guloso Hub - Volleyball Legends
+-- Script Simples para Mobile + Delta
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+
+local Player = Players.LocalPlayer
+local PlayerGui = Player:WaitForChild("PlayerGui")
+
+local Config = {
+    autoAbility = false,
+    autoLuckyStyle = false,
+    autoYen = false
+}
+
+-- Obtém o Remote
+local function getRemote()
+    return game:GetService("ReplicatedStorage"):WaitForChild("Packages"):WaitForChild("_Index"):WaitForChild("sleitnick_knit@1.7.0"):WaitForChild("knit"):WaitForChild("Services"):WaitForChild("SeasonService"):WaitForChild("RF"):WaitForChild("RequestRankedReward")
+end
+
+local remote = getRemote()
+
+-- Funções
+local function autoAbility()
+    pcall(function()
+        remote:InvokeServer(4)
+    end)
+end
+
+local function autoLuckyStyle()
+    pcall(function()
+        remote:InvokeServer(1)
+    end)
+end
+
+local function autoYen()
+    pcall(function()
+        remote:InvokeServer(2)
+    end)
+end
+
+-- Criar Hub Mobile
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "Guloso_Hub"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = PlayerGui
+
+local mainFrame = Instance.new("Frame")
+mainFrame.Size = UDim2.new(0, 220, 0, 200)
+mainFrame.Position = UDim2.new(0, 10, 0.5, -100)
+mainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 35)
+mainFrame.BorderSizePixel = 0
+mainFrame.Parent = screenGui
+
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 10)
+corner.Parent = mainFrame
+
+local stroke = Instance.new("UIStroke")
+stroke.Color = Color3.fromRGB(80, 150, 200)
+stroke.Thickness = 1.5
+stroke.Parent = mainFrame
+
+-- Title
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 40)
+title.BackgroundColor3 = Color3.fromRGB(30, 30, 50)
+title.BorderSizePixel = 0
+title.Text = "Guloso Hub"
+title.TextColor3 = Color3.fromRGB(80, 150, 200)
+title.TextSize = 16
+title.Font = Enum.Font.GothamBold
+title.Parent = mainFrame
+
+local titleCorner = Instance.new("UICorner")
+titleCorner.CornerRadius = UDim.new(0, 10)
+titleCorner.Parent = title
+
+-- Close Button
+local closeBtn = Instance.new("TextButton")
+closeBtn.Size = UDim2.new(0, 25, 0, 25)
+closeBtn.Position = UDim2.new(1, -30, 0, 7.5)
+closeBtn.BackgroundColor3 = Color3.fromRGB(200, 80, 80)
+closeBtn.BorderSizePixel = 0
+closeBtn.Text = "X"
+closeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+closeBtn.TextSize = 14
+closeBtn.Font = Enum.Font.GothamBold
+closeBtn.Parent = mainFrame
+
+local closeBtnCorner = Instance.new("UICorner")
+closeBtnCorner.CornerRadius = UDim.new(0, 5)
+closeBtnCorner.Parent = closeBtn
+
+closeBtn.MouseButton1Click:Connect(function()
+    screenGui:Destroy()
+end)
+
+-- Button Container
+local container = Instance.new("Frame")
+container.Size = UDim2.new(1, -10, 1, -55)
+container.Position = UDim2.new(0, 5, 0, 45)
+container.BackgroundTransparency = 1
+container.Parent = mainFrame
+
+local layout = Instance.new("UIListLayout")
+layout.Padding = UDim.new(0, 5)
+layout.FillDirection = Enum.FillDirection.Vertical
+layout.SortOrder = Enum.SortOrder.LayoutOrder
+layout.Parent = container
+
+-- Função para criar botões
+local function createButton(text, index, configKey, callback)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(1, 0, 0, 40)
+    btn.BackgroundColor3 = Color3.fromRGB(35, 35, 60)
+    btn.BorderSizePixel = 0
+    btn.Text = text
+    btn.TextColor3 = Color3.fromRGB(180, 180, 200)
+    btn.TextSize = 11
+    btn.Font = Enum.Font.Gotham
+    btn.LayoutOrder = index
+    btn.Parent = container
+    
+    local btnCorner = Instance.new("UICorner")
+    btnCorner.CornerRadius = UDim.new(0, 6)
+    btnCorner.Parent = btn
+    
+    local isActive = false
+    
+    local function updateButton()
+        if isActive then
+            btn.BackgroundColor3 = Color3.fromRGB(50, 140, 70)
+            btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+        else
+            btn.BackgroundColor3 = Color3.fromRGB(35, 35, 60)
+            btn.TextColor3 = Color3.fromRGB(180, 180, 200)
+        end
+    end
+    
+    btn.MouseButton1Click:Connect(function()
+        isActive = not isActive
+        Config[configKey] = isActive
+        updateButton()
+    end)
+    
+    btn.TouchTap:Connect(function()
+        isActive = not isActive
+        Config[configKey] = isActive
+        updateButton()
+    end)
+end
+
+-- Criar Botões
+createButton("Auto Ability", 1, "autoAbility", autoAbility)
+createButton("Auto Lucky Style", 2, "autoLuckyStyle", autoLuckyStyle)
+createButton("Auto Yen", 3, "autoYen", autoYen)
+
+-- Arrastar
+local dragging = false
+local dragStart = Vector2.new(0, 0)
+local startPos = mainFrame.Position
+
+title.InputBegan:Connect(function(input, gameProcessed)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = input.Position
+        startPos = mainFrame.Position
+    end
+end)
+
+title.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = false
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+        local delta = input.Position - dragStart
+        mainFrame.Position = startPos + UDim2.new(0, delta.X, 0, delta.Y)
+    end
+end)
+
+-- Loop Principal
+local lastTime = 0
+RunService.RenderStepped:Connect(function()
+    local now = tick()
+    if now - lastTime >= 1 then
+        if Config.autoAbility then autoAbility() end
+        if Config.autoLuckyStyle then autoLuckyStyle() end
+        if Config.autoYen then autoYen() end
+        lastTime = now
+    end
+end)
+
+print("✅ Guloso Hub Carregado!")
